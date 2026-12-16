@@ -52,14 +52,18 @@ h1{font-family:var(--display);font-weight:300;font-size:26px;color:var(--gold);m
 .camMsg .btn{width:auto;padding:12px 26px}
 .hint{text-align:center;color:var(--faint);font-size:12.5px;margin-top:8px}
 /* kết quả */
-#res{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom));color:#fff;overflow:auto}
-#res.show{display:flex}
+#res{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 20px calc(22px + env(safe-area-inset-bottom));color:#fff;overflow:auto;max-height:92vh;border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.45);transform:translate3d(0,110%,0);transition:transform .22s cubic-bezier(.2,.9,.3,1.15);-webkit-transform:translate3d(0,110%,0);will-change:transform;visibility:hidden}
+#res.show{transform:translate3d(0,0,0);-webkit-transform:translate3d(0,0,0);visibility:visible}
+#res::before{content:"";width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.45);margin-bottom:10px}
+#reader,#reader video{position:relative;z-index:0}
+#camWrap.flash-ok{box-shadow:0 0 0 4px #2fd08a}
+#camWrap.flash-bad{box-shadow:0 0 0 4px #ff6b5e}
 #res.ok{background:#0E7A4F}
 #res.used,#res.invalid{background:#A8322A}
 #res.wrong{background:#B3661A}
-#res.unclaimed{background:#24525A}
-#res .big{font-size:88px;line-height:1;font-weight:700}
-#res .tt{font-family:var(--display);font-weight:500;font-size:32px;letter-spacing:.03em;margin-top:6px}
+#res.unclaimed,#res.checking{background:#24525A}
+#res .big{font-size:64px;line-height:1;font-weight:700}
+#res .tt{font-family:var(--display);font-weight:500;font-size:30px;letter-spacing:.03em;margin-top:6px}
 #res .nm{font-size:26px;font-weight:700;margin-top:14px}
 #res .d{font-size:16px;opacity:.92;margin-top:6px;max-width:420px}
 #res .tb{margin-top:18px;background:rgba(0,0,0,.22);border-radius:18px;padding:12px 26px;font-size:15px}
@@ -205,17 +209,18 @@ function onCode(txt){
 function res(cls,html,btn,autoMs){
   clearTimeout(closeTimer);
   $('res').className='show '+cls;
+  $('camWrap').classList.remove('flash-ok','flash-bad');if(cls!=='checking')$('camWrap').classList.add(cls==='ok'?'flash-ok':'flash-bad');
   $('res').innerHTML=html+(btn===false?'':`<button class="btn" id="rclose">${btn||'Quét tiếp'}</button>`)+(autoMs?`<div class="auto">Tự quét tiếp sau ${Math.round(autoMs/1000)} giây</div>`:'');
   const c=$('rclose');if(c)c.onclick=closeRes;
   if(autoMs)closeTimer=setTimeout(closeRes,autoMs);
 }
-function closeRes(){clearTimeout(closeTimer);$('res').className='';$('res').innerHTML='';busy=false;last.at=Date.now();resumeCam()}
+function closeRes(){clearTimeout(closeTimer);$('res').className='';$('camWrap').classList.remove('flash-ok','flash-bad');busy=false;last.at=Date.now()}
 const meta=i=>[i.type,i.cat].filter(Boolean).map(esc).join(' · ');
 
 async function scan(code,opt){
   opt=opt||{};
-  if(busy&&!(opt.force||opt.walk))return;busy=true;pauseCam();
-  res('unclaimed','<div class="big"><span class="spin" style="width:52px;height:52px;border-width:5px"></span></div><div class="tt">ĐANG KIỂM TRA…</div>',false);
+  if(busy&&!(opt.force||opt.walk))return;busy=true;
+  res('checking','<div class="big"><span class="spin" style="width:52px;height:52px;border-width:5px"></span></div><div class="tt">ĐANG KIỂM TRA…</div>',false);
   const q={api:'checkin',pin:PIN,desk:DESK,code};if(opt.force)q.force=1;if(opt.manual)q.manual=1;if(opt.walk)q.walk=opt.walk;
   let r;
   try{r=await call(q)}catch(e){beep(false);return res('invalid','<div class="big">!</div><div class="tt">MẤT KẾT NỐI</div><div class="d">Chưa check-in. Kiểm tra mạng rồi quét lại.</div>','Thử lại')}
