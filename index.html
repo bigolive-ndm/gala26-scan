@@ -23,6 +23,7 @@ h1{font-family:var(--display);font-weight:300;font-size:26px;color:var(--gold);m
 .lanes button small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
 .lanes button.on{background:linear-gradient(135deg,var(--gold2),var(--gold) 45%,var(--gold-deep));color:var(--abyss);border-color:transparent}
 .lanes button.on small{color:rgba(2,28,33,.7)}
+.lanes-ph{grid-column:1/-1;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:14px;line-height:1.45;text-align:center}
 .field{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(1,14,17,.6);font-size:17px;outline:none}
 .field:focus{border-color:var(--glow)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:12px 18px;border:0;border-radius:999px;font-size:16px;font-weight:600;background:linear-gradient(135deg,var(--gold2),var(--gold) 40%,var(--gold-deep));color:var(--abyss);margin-top:14px}
@@ -56,6 +57,10 @@ h1{font-family:var(--display);font-weight:300;font-size:26px;color:var(--gold);m
 #res.show{transform:translate3d(0,0,0);-webkit-transform:translate3d(0,0,0);visibility:visible}
 #res::before{content:"";width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.45);margin-bottom:10px}
 #reader,#reader video{position:relative;z-index:0}
+#reader video{opacity:0!important;pointer-events:none}
+#mirror{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
+.frame,.scanline,.camMsg{z-index:2}
+.inapp{margin-top:10px;background:rgba(233,203,147,.12);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--gold2)}
 #camWrap.flash-ok{box-shadow:0 0 0 4px #2fd08a}
 #camWrap.flash-bad{box-shadow:0 0 0 4px #ff6b5e}
 #res.ok{background:#0E7A4F}
@@ -93,7 +98,7 @@ h1{font-family:var(--display);font-weight:300;font-size:26px;color:var(--gold);m
   <div class="muted">BIGO Gala Vietnam 2026 · Trang dành cho staff</div>
   <div class="card">
     <div class="lbl">Bạn phụ trách quầy nào?</div>
-    <div class="lanes" id="lanes"><span class="muted">Nhập PIN để tải danh sách quầy…</span></div>
+    <div class="lanes" id="lanes"><div class="lanes-ph">Nhập PIN bên dưới, danh sách quầy sẽ hiện ra ở đây.</div></div>
     <div class="lbl" style="margin-top:16px">Mã PIN staff</div>
     <input class="field" id="pin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 số">
     <button class="btn" id="go">Vào quét vé</button>
@@ -108,8 +113,9 @@ h1{font-family:var(--display);font-weight:300;font-size:26px;color:var(--gold);m
     <div class="stats"><div class="in"><b id="sIn">0</b><span>Đã vào</span></div><div><b id="sMy">0/0</b><span>Quầy bạn</span></div><div><b id="sCl">0</b><span>Đã nhận</span></div><div><b id="sTo">0</b><span>Tổng vé</span></div></div>
   </div>
   <div class="wrap" style="padding-top:0">
-    <div id="camWrap"><div id="reader"></div><div class="frame"></div><div class="scanline" id="sline"></div><div class="camMsg hide" id="camMsg"></div></div>
+    <div id="camWrap"><div id="reader"></div><canvas id="mirror"></canvas><div class="frame"></div><div class="scanline" id="sline"></div><div class="camMsg hide" id="camMsg"></div></div>
     <div class="hint">Đưa mã QR vào khung, máy tự quét liên tục</div>
+    <div class="inapp hide" id="inapp">Bạn đang mở trong app (Zalo/Messenger…). Nếu khung camera không hiện hình, bấm <b>•••</b> góc trên rồi chọn <b>Mở bằng trình duyệt</b> (Safari/Chrome).</div>
     <div class="card">
       <div class="lbl">Khách không mở được QR? Tìm theo tên, BIGO ID hoặc STT</div>
       <div class="sr"><input class="field" id="q" placeholder="Tên / BIGO ID / STT" autocomplete="off"><button class="btn" id="qb">Tìm</button></div>
@@ -186,13 +192,32 @@ async function startCam(){
     cam=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
     // quét toàn khung hình (không giới hạn vùng) để QR to hay nhỏ đều bắt được
     await cam.start({facingMode:'environment'},{fps:12,disableFlip:true},onCode,()=>{});
+    fixVideo();startMirror();
   }catch(e){
     cam=null;$('sline').classList.add('hide');
     $('camMsg').innerHTML=`<div>Chưa mở được camera.<br>Cho phép trình duyệt dùng camera rồi bấm thử lại.<br><button class="btn" id="retry" style="margin-top:14px">Mở camera</button></div>`;
     $('camMsg').classList.remove('hide');$('retry').onclick=startCam;
   }
 }
-async function stopCam(){if(cam){try{await cam.stop()}catch(e){}try{cam.clear()}catch(e){}cam=null}}
+// Một số app (Zalo, Messenger…) không cho video phát ngay trong trang nên khung bị đen.
+// Cách xử lý: ép video phát inline, rồi vẽ lại hình camera lên canvas để luôn thấy hình.
+function fixVideo(){const v=document.querySelector('#reader video');if(!v)return;
+  ['playsinline','webkit-playsinline','muted','autoplay'].forEach(a=>v.setAttribute(a,''));v.muted=true;v.controls=false;v.removeAttribute('controls');
+  const p=v.play&&v.play();if(p&&p.catch)p.catch(()=>{})}
+let mirRAF=0;
+function startMirror(){cancelAnimationFrame(mirRAF);const c=$('mirror'),x=c.getContext('2d');
+  const draw=()=>{const v=document.querySelector('#reader video');
+    if(v&&v.readyState>=2&&v.videoWidth){
+      const dpr=Math.min(window.devicePixelRatio||1,2),W=Math.round(c.clientWidth*dpr),H=Math.round(c.clientHeight*dpr);
+      if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+      const vw=v.videoWidth,vh=v.videoHeight,sc=Math.max(W/vw,H/vh),dw=vw*sc,dh=vh*sc;
+      x.drawImage(v,(W-dw)/2,(H-dh)/2,dw,dh)}
+    mirRAF=requestAnimationFrame(draw)};
+  draw()}
+// chạm vào khung camera = thử phát lại video (phòng khi app chặn tự phát)
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#camWrap'))fixVideo()});
+if(/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|Telegram|TikTok|musical_ly/i.test(navigator.userAgent))$('inapp').classList.remove('hide');
+async function stopCam(){cancelAnimationFrame(mirRAF);if(cam){try{await cam.stop()}catch(e){}try{cam.clear()}catch(e){}cam=null}}
 function pauseCam(){try{cam&&cam.getState&&cam.getState()===2&&cam.pause(true)}catch(e){}}
 function resumeCam(){try{cam&&cam.getState&&cam.getState()===3&&cam.resume()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!$('main').classList.contains('hide')&&!cam)startCam()});
