@@ -103,8 +103,8 @@ h1{-webkit-text-stroke:.7px currentColor}
   <h1>Quét vé Gala</h1>
   <div class="muted">BIGO Gala Vietnam 2026 · Trang dành cho staff</div>
   <div class="card">
-    <div class="lbl">Bạn phụ trách quầy nào?</div>
-    <div class="lanes" id="lanes"><div class="lanes-ph">Nhập PIN bên dưới, danh sách quầy sẽ hiện ra ở đây.</div></div>
+    <div class="lbl">Bạn phụ trách khu nào?</div>
+    <div class="lanes" id="lanes"><div class="lanes-ph">Nhập PIN bên dưới, danh sách khu sẽ hiện ra ở đây.</div></div>
     <div class="lbl" style="margin-top:16px">Mã PIN staff</div>
     <input class="field" id="pin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 số">
     <button class="btn" id="go">Vào quét vé</button>
@@ -115,8 +115,8 @@ h1{-webkit-text-stroke:.7px currentColor}
 <!-- QUÉT -->
 <div id="main" class="hide">
   <div class="top">
-    <div class="row"><div><b id="deskName">Quầy</b><small id="deskRange"></small></div><button class="btn ghost" id="chg">Đổi quầy</button></div>
-    <div class="stats"><div class="in"><b id="sIn">0</b><span>Đã vào</span></div><div><b id="sMy">0/0</b><span>Quầy bạn</span></div><div><b id="sCl">0</b><span>Đã nhận</span></div><div><b id="sTo">0</b><span>Tổng vé</span></div></div>
+    <div class="row"><div><b id="deskName">Quầy</b><small id="deskRange"></small></div><button class="btn ghost" id="chg">Đổi khu</button></div>
+    <div class="stats"><div class="in"><b id="sIn">0</b><span>Đã vào</span></div><div><b id="sMy">0/0</b><span>Khu bạn</span></div><div><b id="sCl">0</b><span>Đã nhận</span></div><div><b id="sTo">0</b><span>Tổng vé</span></div></div>
   </div>
   <div class="wrap" style="padding-top:0">
     <div id="camWrap"><div id="reader"></div><canvas id="mirror"></canvas><div class="frame"></div><div class="scanline" id="sline"></div><div class="camMsg hide" id="camMsg"></div></div>
@@ -153,7 +153,7 @@ function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext
 
 let PIN=LS.get('gs_pin')||'',DESK=+(LS.get('gs_desk')||0),DESKS=[],busy=false,last={code:'',at:0},cam=null,closeTimer=null;
 
-const zoneHtml=(L,cur)=>{let h='',z=null;L.forEach(d=>{if(d.zone!==z){z=d.zone;h+=`<div class="zone">${z?'Khu '+esc(z):'Quầy'}</div>`}h+=`<button data-l="${d.n}" class="${d.n===cur?'on':''}">${esc(d.label)}<small>Bàn ${d.from}-${d.to}</small></button>`});return h};
+const zoneHtml=(L,cur)=>{let h='',z=null;L.forEach(d=>{if(d.zone!==z){z=d.zone;if(z)h+=`<div class="zone">Khu ${esc(z)}</div>`}h+=`<button data-l="${d.n}" class="${d.n===cur?'on':''}">${esc(d.label)}<small>Bàn ${d.from}-${d.to}</small></button>`});return h};
 function drawLanes(){
   if(!DESKS.length)return;
   if(!DESKS.find(d=>d.n===DESK))DESK=DESKS[0].n;
@@ -262,7 +262,7 @@ async function scan(code,opt){
   if(r.type==='invalid'){beep(false);return res('invalid',`<div class="big">✕</div><div class="tt">VÉ KHÔNG HỢP LỆ</div><div class="d">Mã QR không có trong hệ thống.<br>Không check-in, mời khách liên hệ trưởng team.</div>`)}
   if(r.type==='revoked'){beep(false);return res('invalid',`<div class="big">✕</div><div class="tt">VÉ ĐÃ BỊ THU HỒI</div><div class="d">STT ${esc(r.stt)}. Mã QR cũ đã hết hiệu lực.<br>Mời khách liên hệ trưởng team.</div>`)}
   if(r.type==='used'){beep(false);return res('used',`<div class="big">!</div><div class="tt">VÉ ĐÃ DÙNG</div><div class="nm">${esc(i.name)}</div><div class="d">STT ${esc(i.stt)} · ${esc(i.agency)}<br>Đã vào lúc ${esc(r.inAt)} tại ${esc(r.inDesk||'?')}</div>${r.ago!=null&&r.ago<60?`<div class="warnbox">⚠ Vừa check-in ${r.ago} giây trước. Có thể vé bị chụp màn hình: giữ khách lại, đối chiếu tên và BIGO ID.</div>`:''}`)}
-  if(r.type==='wrong'){beep(false);res('wrong',`<div class="big">→</div><div class="tt">SAI QUẦY</div><div class="nm">${esc(i.name||i.agency)}</div><div class="d">STT ${esc(i.stt)} · Vé bàn ${esc(i.table)}</div><div class="tb">Mời khách sang quầy<b>${esc(i.deskLabel||('Quầy '+i.desk))}</b></div><button class="btn alt" id="force">Vẫn check-in tại quầy này</button>`,'Đóng, quét tiếp');
+  if(r.type==='wrong'){beep(false);res('wrong',`<div class="big">→</div><div class="tt">SAI KHU</div><div class="nm">${esc(i.name||i.agency)}</div><div class="d">STT ${esc(i.stt)} · Vé bàn ${esc(i.table)}</div><div class="tb">Mời khách sang<b>${esc(i.deskLabel||('Quầy '+i.desk))}</b></div><button class="btn alt" id="force">Vẫn check-in tại khu này</button>`,'Đóng, quét tiếp');
     $('force').onclick=()=>scan(code,Object.assign({},opt,{force:1}));return}
   if(r.type==='unclaimed'){beep(false);res('unclaimed',`<div class="big">?</div><div class="tt">VÉ CHƯA CÓ TÊN</div><div class="d">STT ${esc(i.stt)} · Vé của ${esc(i.agency)}${i.table?' · Bàn '+esc(i.table):''}${meta(i)?'<br>'+meta(i):''}${i.direct&&i.kind!=='plus1'?`<br><b>Vé cá nhân chưa kích hoạt.</b> Nhờ khách mở profile BIGO LIVE, ID phải là <b>${esc(i.rid)}</b>`:''}<br>Hỏi tên khách để check-in:</div><input class="field" id="wn" placeholder="Họ tên khách"><button class="btn alt" id="wgo">Check-in khách này</button>`,'Huỷ');
     $('wgo').onclick=()=>{const v=$('wn').value.trim();if(!v)return $('wn').focus();scan(code,Object.assign({},opt,{force:1,walk:v}))};return}
