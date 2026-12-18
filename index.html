@@ -268,7 +268,7 @@ async function scan(code,opt){
     $('wgo').onclick=()=>{const v=$('wn').value.trim();if(!v)return $('wn').focus();scan(code,Object.assign({},opt,{force:1,walk:v}))};return}
   beep(true);
   const needCheck=(i.direct&&i.kind!=='plus1')||i.manual;
-  res('ok',`<div class="big">✓</div><div class="tt">MỜI VÀO</div>${i.direct?`<div class="d" style="font-weight:600">★ ${esc(i.kindLabel)}</div>`:''}${i.direct&&i.kind!=='plus1'?`<div class="warnbox">Đối chiếu: nhờ khách mở profile BIGO LIVE<br>ID phải là <b>${esc(i.rid)}</b></div>`:''}${i.manual?'<div class="warnbox">Check-in bằng tìm kiếm: đã đối chiếu tên và BIGO ID?</div>':''}<div class="nm">${esc(i.name)}</div><div class="d"><b>STT ${esc(i.stt)}</b> · ${esc(i.agency)}${i.guest?' · Khách mời':i.bid?' · ID '+esc(i.bid):''}${meta(i)?'<br>'+meta(i):''}</div><div class="tb">Dẫn khách tới<b>${i.table?'Bàn '+esc(i.table):'Bàn: hỏi BIGO'}</b></div>`,undefined,needCheck?0:2500);
+  res('ok',`<div class="big">✓</div><div class="tt">MỜI VÀO</div>${i.direct?`<div class="d" style="font-weight:600">★ ${esc(i.kindLabel)}</div>`:''}${i.direct&&i.kind!=='plus1'?`<div class="warnbox">Đối chiếu: nhờ khách mở profile BIGO LIVE<br>ID phải là <b>${esc(i.rid)}</b></div>`:''}${i.manual?'<div class="warnbox">Check-in bằng tìm kiếm: đã đối chiếu tên và BIGO ID?</div>':''}<div class="nm">${esc(i.name)}</div><div class="d"><b>STT ${esc(i.stt)}</b> · ${esc(i.agency)}${i.guest?' · Khách mời':i.bid?' · ID '+esc(i.bid):''}${meta(i)?'<br>'+meta(i):''}</div><div class="tb">Dẫn khách tới<b>${i.table?'Bàn '+esc(i.table):'Bàn: hỏi BIGO'}</b></div>`,undefined,0);
 }
 
 // ====== TÌM THỦ CÔNG ======
