@@ -183,11 +183,11 @@ function enterMain(){
   LS.set('gs_desk',DESK);const d=deskOf(DESK);
   $('deskName').textContent=d?d.label:'Quầy '+DESK;$('deskRange').textContent=d?`${d.zone?'Khu '+d.zone+' · ':''}Bàn ${(d.rt||(d.ranges||[[d.from,d.to]]).map(x=>x[0]===x[1]?x[0]:x[0]+'-'+x[1]).join(', '))}`:'';
   $('login').classList.add('hide');$('main').classList.remove('hide');
-  refresh();startCam();
+  $('sMy').textContent='…';refresh();startCam();
 }
 $('chg').onclick=async()=>{await stopCam();$('main').classList.add('hide');$('login').classList.remove('hide');$('pin').value=PIN;drawLanes();$('login').dataset.ready='1';$('go').textContent='Bắt đầu quét'};
 
-function stats(s){if(!s)return;$('sIn').textContent=s.in;$('sCl').textContent=s.claimed;$('sTo').textContent=s.total;$('sMy').textContent=s.desk?`${s.desk.in}/${s.desk.total}`:'-'}
+function stats(s){if(!s||(s.desk&&s.desk.n!==DESK))return;$('sIn').textContent=s.in;$('sCl').textContent=s.claimed;$('sTo').textContent=s.total;$('sMy').textContent=s.desk?`${s.desk.in}/${s.desk.total}`:'-'}
 function refresh(){call({api:'stats',pin:PIN,desk:DESK}).then(stats).catch(()=>{})}
 setInterval(()=>{if(!$('main').classList.contains('hide')&&!document.hidden)refresh()},20000);
 
