@@ -262,6 +262,7 @@ h2,.gname,.sec h3,.sheet h3,.award .an,.kpis b,.sstats b,.seat b,.kv .lock b{-we
 .qrcard .mq{display:inline-flex;animation:mq 12s linear infinite}
 .qrcard .mq span{padding:10px 22px;font:700 14px/1 'Montserrat',sans-serif;letter-spacing:.08em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.fhint{font:600 13px/1.4 Montserrat,Arial,sans-serif;color:var(--gold2,#E9CB93);margin:-4px 0 14px}
 </style>
 
 </head>
@@ -537,7 +538,7 @@ if(MODE==='ticket'){
       <div class="form">
         ${D?`<label class="k" for="fk">Mật mã nhận vé (6 số)</label><input class="field" id="fk" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="text-align:center;letter-spacing:.5em;font-size:22px;font-weight:600">`:
         `<div class="who-t" id="wt"><button data-g="0" class="on">Tôi có tài khoản<br>BIGO LIVE</button><button data-g="1">Tôi là khách / người thân<br>(không có BIGO ID)</button></div>`}
-        <label class="k" for="fn">Họ tên</label><input class="field" id="fn" maxlength="80" autocomplete="name">
+        <label class="k" for="fn">Họ tên</label><input class="field" id="fn" maxlength="80" autocomplete="name" placeholder="Họ tên đầy đủ"><div class="fhint">⚠ Vui lòng nhập đúng họ tên trên CCCD</div>
         ${D?'':`<div id="bbox"><label class="k" for="fb">BIGO ID</label><input class="field" id="fb" maxlength="40" autocapitalize="off" autocomplete="off"></div>`}
         <label class="check"><input type="checkbox" id="fok"><span>Tôi hiểu vé sẽ được khoá theo tên tôi và không chuyển cho người khác.</span></label>
         <button class="btn" id="fgo">${D?'Xác nhận và mở vé':'Nhận vé'}</button><div class="err" id="ferr"></div>
@@ -581,11 +582,11 @@ if(MODE==='scan'){
   const DESKS=B.desks||[];
   let snapMode=false,PIN=LS.get('gala_pin')||'',DESK=+(LS.get('gala_desk')||0),busy=false,pending=B.token||'';
   if(!DESKS.find(d=>d.n===DESK))DESK=DESKS[0]?DESKS[0].n:1;
-  const zoneHtml=(L,cur)=>{let h='',z=null;L.forEach(d=>{if(d.zone!==z){z=d.zone;if(z)h+=`<div class="zone">Khu ${esc(z)}</div>`}h+=`<button data-l="${d.n}" class="${d.n===cur?'on':''}">${esc(d.label)}<small>Bàn ${d.rt||d.from+'-'+d.to}</small></button>`});return h};
+  const zoneHtml=(L,cur)=>{let h='',z=null;L.forEach(d=>{if(d.zone!==z){z=d.zone;if(z)h+=`<div class="zone">Khu ${esc(z)}</div>`}h+=`<button data-l="${d.n}" class="${d.n===cur?'on':''}">${esc(d.label)}<small>Bàn ${(d.rt||(d.ranges||[[d.from,d.to]]).map(x=>x[0]===x[1]?x[0]:x[0]+'-'+x[1]).join(', '))}</small></button>`});return h};
   function drawLanes(){$('lanes').innerHTML=zoneHtml(DESKS,DESK)}
   drawLanes();
   $('lanes').onclick=e=>{const b=e.target.closest('button[data-l]');if(!b)return;DESK=+b.dataset.l;drawLanes()};
-  const deskLabel=n=>{const d=DESKS.find(x=>x.n===n);return d?`${d.label}${d.zone?' · Khu '+d.zone:''} · Bàn ${d.rt||d.from+'-'+d.to}`:'Quầy '+n};
+  const deskLabel=n=>{const d=DESKS.find(x=>x.n===n);return d?`${d.label}${d.zone?' · Khu '+d.zone:''} · Bàn ${(d.rt||(d.ranges||[[d.from,d.to]]).map(x=>x[0]===x[1]?x[0]:x[0]+'-'+x[1]).join(', '))}`:'Quầy '+n};
   async function enter(pin,silent){
     try{const r=await rpc('apiStaffLogin',pin);
       if(!r.ok){if(!silent)$('serr').textContent=r.msg;LS.del('gala_pin');return false}
