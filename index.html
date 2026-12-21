@@ -153,7 +153,7 @@ function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext
 
 let PIN=LS.get('gs_pin')||'',DESK=+(LS.get('gs_desk')||0),DESKS=[],busy=false,last={code:'',at:0},cam=null,closeTimer=null;
 
-const zoneHtml=(L,cur)=>{let h='',z=null;L.forEach(d=>{if(d.zone!==z){z=d.zone;if(z)h+=`<div class="zone">Khu ${esc(z)}</div>`}h+=`<button data-l="${d.n}" class="${d.n===cur?'on':''}">${esc(d.label)}<small>Bàn ${d.from}-${d.to}</small></button>`});return h};
+const zoneHtml=(L,cur)=>{let h='',z=null;L.forEach(d=>{if(d.zone!==z){z=d.zone;if(z)h+=`<div class="zone">Khu ${esc(z)}</div>`}h+=`<button data-l="${d.n}" class="${d.n===cur?'on':''}">${esc(d.label)}<small>Bàn ${(d.rt||(d.ranges||[[d.from,d.to]]).map(x=>x[0]===x[1]?x[0]:x[0]+'-'+x[1]).join(', '))}</small></button>`});return h};
 function drawLanes(){
   if(!DESKS.length)return;
   if(!DESKS.find(d=>d.n===DESK))DESK=DESKS[0].n;
@@ -181,7 +181,7 @@ $('pin').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 
 function enterMain(){
   LS.set('gs_desk',DESK);const d=deskOf(DESK);
-  $('deskName').textContent=d?d.label:'Quầy '+DESK;$('deskRange').textContent=d?`${d.zone?'Khu '+d.zone+' · ':''}Bàn ${d.from} - ${d.to}`:'';
+  $('deskName').textContent=d?d.label:'Quầy '+DESK;$('deskRange').textContent=d?`${d.zone?'Khu '+d.zone+' · ':''}Bàn ${(d.rt||(d.ranges||[[d.from,d.to]]).map(x=>x[0]===x[1]?x[0]:x[0]+'-'+x[1]).join(', '))}`:'';
   $('login').classList.add('hide');$('main').classList.remove('hide');
   refresh();startCam();
 }
