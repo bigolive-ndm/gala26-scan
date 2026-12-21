@@ -478,6 +478,7 @@ if(MODE==='portal'){
     <div class="legend"><span><i style="background:var(--glow)"></i>Đã vào</span><span><i style="background:var(--gold)"></i>Đã nhận</span><span><i style="background:rgba(244,239,228,.2)"></i>Chưa nhận (${f})</span></div>
     ${open.length?`<button class="btn" data-a="all" style="margin-top:16px">${I.copy}Copy ${open.length} link vé chưa nhận</button>`:''}
     ${nD?`<div class="note" style="color:var(--gold2);background:rgba(233,203,147,.08);border-color:rgba(233,203,147,.3)"><span>★</span><span>${nD} vé cá nhân do BIGO gửi trực tiếp cho idol qua Bigo News. Team chỉ theo dõi trạng thái.</span></div>`:''}
+    <div class="note" style="color:#F4B4AE;background:rgba(196,82,73,.1);border-color:rgba(240,140,130,.35)"><span>⚠</span><span>${DATA.recall!==false?`Thu hồi vé được đến <b>${esc(DATA.recallEnd||'23:59 ngày 31/12/2026')}</b> (mỗi vé tối đa 1 lần). Sau thời hạn này không thể thu hồi, Agency / Gia tộc <b>tự chịu trách nhiệm</b> với số vé đang sở hữu.`:`<b>Đã hết hạn thu hồi vé</b> (${esc(DATA.recallEnd||'23:59 ngày 31/12/2026')}). Agency / Gia tộc <b>tự chịu trách nhiệm</b> với số vé đang sở hữu.`} Có vấn đề, vui lòng liên hệ <b>Admin BIGO</b> để được hỗ trợ.</span></div>
     <div class="chips">${[['all','Tất cả',L.length],['empty','Chưa nhận',f],['claimed','Đã nhận',c],['in','Đã vào',i]].map(([k,l,x])=>`<button data-f="${k}" class="${FILTER===k?'on':''}">${l} · ${x}</button>`).join('')}</div>
     ${F.length?F.map(t=>{const idx=L.indexOf(t)+1,[sc,sl]=stOf(t),D=t.direct;return `<div class="tk ${sc} ${D?'direct':''}">
       <div class="tkh"><span class="num">${String(idx).padStart(2,'0')}</span>${D?`<span class="ptag">🔒 VÉ CÁ NHÂN</span>`:`<span class="ttag ${tkCls(t)}">${tkLb(t)}</span>`}${t.tag&&t.tag.length<=16?`<span class="ntag ${tkCls(t)}">${esc(t.tag)}</span>`:''}<span class="st ${sc}">${sl}</span></div>
@@ -485,8 +486,8 @@ if(MODE==='portal'){
       ${D?`<div style="margin-top:8px"><span class="dtag">★ ${esc(t.kindLabel)}</span></div><div class="who">${t.kind==='plus1'?'Khách của thí sinh':t.kind==='vip'?'Khách mời':'Idol'} ID ${esc(t.rid)}<small>BIGO gửi trực tiếp</small></div>`:''}
       ${t.status!=='Trống'&&!D?`<div class="who">${esc(t.name)}<small>${t.guest?'Khách mời, không có BIGO ID':t.bid?'ID '+esc(t.bid):''}${t.inAt?' · vào lúc '+esc(t.inAt):''}</small></div>`:''}
       <div class="meta"><span>${t.table?'Bàn '+esc(t.table):'Đang xếp bàn'}</span>${t.stt?`<span>STT ${esc(t.stt)}</span>`:''}${t.cat?`<span class="c">${esc(t.cat)}</span>`:''}</div>
-      ${D?`<div class="muted" style="margin-top:10px">🔒 Vé cá nhân: BIGO gửi trực tiếp cho idol. Team không xem được vé và không thu hồi được.</div>`:
-      `<div class="acts">${t.status==='Trống'&&t.link?`<button class="btn sm" data-c="${esc(t.link)}">${I.copy}Copy link vé</button>`:''}${t.status==='Đã nhận'&&!t.rc?`<button class="btn sm danger" data-r="${t.id}">↺ Thu hồi vé</button>`:''}</div>${t.rc?`<div class="muted" style="margin-top:8px">↺ Vé đã thu hồi 1 lần, không thu hồi thêm được.</div>`:''}`}
+      ${D?`<div class="muted" style="margin-top:10px">🔒 Vé cá nhân: BIGO gửi trực tiếp cho idol. Team chỉ theo dõi trạng thái.</div>`:
+      `<div class="acts">${t.status==='Trống'&&t.link?`<button class="btn sm" data-c="${esc(t.link)}">${I.copy}Copy link vé</button>`:''}${t.status==='Đã nhận'&&!t.rc&&DATA.recall!==false?`<button class="btn sm danger" data-r="${t.id}">↺ Thu hồi vé</button>`:''}</div>${t.rc?`<div class="muted" style="margin-top:8px">↺ Vé đã thu hồi, link mới đã sẵn sàng.</div>`:''}`}
     </div>`}).join(''):'<div class="muted" style="padding:16px 0">Không có vé nào.</div>'}`;
   }
   $('dash').onclick=e=>{
@@ -523,7 +524,7 @@ if(MODE==='ticket'){
     const t=TK;
     if(t.invalid){$('tk').innerHTML=`<h2>Link vé không hợp lệ</h2><p class="lead">Link này không tồn tại hoặc đã hết hiệu lực. Vui lòng liên hệ trưởng team hoặc BIGO.</p>`;return}
     if(t.revoked){
-      $('tk').innerHTML=`<div class="done"><span class="ok" style="background:rgba(196,82,73,.18);color:#F08C82">✕</span><h2>Vé đã bị thu hồi</h2><p class="lead">Trưởng team <b style="color:var(--ivory)">${esc(t.agency)}</b> đã thu hồi vé mời này. Link và mã QR cũ không còn dùng được để check-in.</p></div>
+      $('tk').innerHTML=`<div class="done"><span class="ok" style="background:rgba(196,82,73,.18);color:#F08C82">✕</span><h2>Vé đã bị thu hồi</h2><p class="lead">Vé mời này đã được thu hồi. Link và mã QR cũ không còn dùng được để check-in. Có thắc mắc, vui lòng liên hệ <b style="color:var(--ivory)">${esc(t.agency)}</b> hoặc Admin BIGO.</p></div>
       <div class="inv revoked"><div class="inv-in">${invFront(t,t.name||'Khách mời',false)}<div class="stamp">ĐÃ THU HỒI</div></div></div>
       <div class="save" style="margin-top:14px">ⓘ<span>Nếu bạn nghĩ có nhầm lẫn, vui lòng liên hệ <b style="color:var(--ivory);font-weight:600">trưởng team ${esc(t.agency)}</b>.</span></div>`;fitName();return}
     if(t.status==='Trống'){
@@ -578,7 +579,7 @@ if(MODE==='ticket'){
 if(MODE==='scan'){
   const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
   const DESKS=B.desks||[];
-  let snapMode=false,PIN=LS.get('gala_pin')||'',DESK=+(LS.get('gala_desk')||0),busy=false,pending=B.token||'';
+  let SD=null,snapMode=false,PIN=LS.get('gala_pin')||'',DESK=+(LS.get('gala_desk')||0),busy=false,pending=B.token||'';
   if(!DESKS.find(d=>d.n===DESK))DESK=DESKS[0]?DESKS[0].n:1;
   const zoneHtml=(L,cur)=>{let h='',z=null;L.forEach(d=>{if(d.zone!==z){z=d.zone;if(z)h+=`<div class="zone">Khu ${esc(z)}</div>`}h+=`<button data-l="${d.n}" class="${d.n===cur?'on':''}">${esc(d.label)}<small>Bàn ${(d.rt||(d.ranges||[[d.from,d.to]]).map(x=>x[0]===x[1]?x[0]:x[0]+'-'+x[1]).join(', '))}</small></button>`});return h};
   function drawLanes(){$('lanes').innerHTML=zoneHtml(DESKS,DESK)}
@@ -589,7 +590,7 @@ if(MODE==='scan'){
     try{const r=await rpc('apiStaffLogin',pin);
       if(!r.ok){if(!silent)$('serr').textContent=r.msg;LS.del('gala_pin');return false}
       PIN=pin;LS.set('gala_pin',pin);LS.set('gala_desk',DESK);
-      $('myLane').textContent=deskLabel(DESK);$('pinBox').classList.add('hide');$('smain').classList.remove('hide');
+      $('myLane').textContent=deskLabel(DESK);myStat();$('pinBox').classList.add('hide');$('smain').classList.remove('hide');
       refresh();if(pending){const p=pending;pending='';scan(p)}return true}
     catch(e){fail(e);return false}
   }
@@ -597,8 +598,9 @@ if(MODE==='scan'){
   $('chLane').onclick=()=>{$('smain').classList.add('hide');$('pinBox').classList.remove('hide');$('spin').value=PIN;drawLanes()};
   $('sout').onclick=()=>{LS.del('gala_pin');PIN='';$('spin').value='';$('smain').classList.add('hide');$('pinBox').classList.remove('hide')};
   if(PIN)enter(PIN,true);
-  function stats(s){if(!s)return;$('sIn').textContent=s.in;$('sCl').textContent=s.claimed;$('sTo').textContent=s.total;
-    $('lstats').innerHTML=s.desk&&s.desk.total?`<div class="me"><b>${s.desk.in}/${s.desk.total}</b>Khách khu của bạn đã vào</div>`:''}
+  function myStat(){const d=SD&&SD[DESK];$('lstats').innerHTML=d&&d.total?`<div class="me"><b>${d.in}/${d.total}</b>Khách khu của bạn đã vào</div>`:''}
+  function stats(s){if(!s)return;if(s.desks)SD=s.desks;else if(s.desk&&s.desk.n!==DESK)return;$('sIn').textContent=s.in;$('sCl').textContent=s.claimed;$('sTo').textContent=s.total;
+    if(SD)myStat();else $('lstats').innerHTML=s.desk&&s.desk.total?`<div class="me"><b>${s.desk.in}/${s.desk.total}</b>Khách khu của bạn đã vào</div>`:''}
   function refresh(){rpc('apiStats',PIN,DESK).then(stats).catch(()=>{})}
   function res(cls,html,btn){$('res').className='show '+cls;$('res').innerHTML=html+(btn===false?'':`<button class="btn" id="rclose">${btn||'Quét tiếp'}</button>`);const c=$('rclose');if(c)c.onclick=closeRes}
   function closeRes(){$('res').className='';busy=false;if(camOn)startCam();else if(snapMode){snapMode=false;$('snapIn').value='';$('snapIn').click()}}
