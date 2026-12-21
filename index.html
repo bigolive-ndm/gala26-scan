@@ -151,7 +151,7 @@ let AC=null;
 function beep(ok){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const seq=ok?[[880,.12]]:[[300,.15],[0,.06],[300,.15]];let t=AC.currentTime;seq.forEach(([f,d])=>{if(f){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}t+=d})}catch(e){}
   try{navigator.vibrate&&navigator.vibrate(ok?80:[120,60,120])}catch(e){}}
 
-let PIN=LS.get('gs_pin')||'',DESK=+(LS.get('gs_desk')||0),DESKS=[],busy=false,last={code:'',at:0},cam=null,closeTimer=null;
+let SD=null,PIN=LS.get('gs_pin')||'',DESK=+(LS.get('gs_desk')||0),DESKS=[],busy=false,last={code:'',at:0},cam=null,closeTimer=null;
 
 const zoneHtml=(L,cur)=>{let h='',z=null;L.forEach(d=>{if(d.zone!==z){z=d.zone;if(z)h+=`<div class="zone">Khu ${esc(z)}</div>`}h+=`<button data-l="${d.n}" class="${d.n===cur?'on':''}">${esc(d.label)}<small>Bàn ${(d.rt||(d.ranges||[[d.from,d.to]]).map(x=>x[0]===x[1]?x[0]:x[0]+'-'+x[1]).join(', '))}</small></button>`});return h};
 function drawLanes(){
@@ -167,7 +167,7 @@ async function login(pin,silent){
   try{
     const r=await call({api:'login',pin});
     if(!r||!r.ok){LS.del('gs_pin');if(!silent)$('lerr').textContent=(r&&r.msg)||'PIN không đúng.';return}
-    PIN=pin;DESKS=r.desks||[];LS.set('gs_pin',pin);
+    PIN=pin;DESKS=r.desks||[];LS.set('gs_pin',pin);refresh();
     if(silent&&DESK&&deskOf(DESK)){enterMain();return}
     drawLanes();
     if($('login').dataset.ready){enterMain();return}
@@ -183,11 +183,12 @@ function enterMain(){
   LS.set('gs_desk',DESK);const d=deskOf(DESK);
   $('deskName').textContent=d?d.label:'Quầy '+DESK;$('deskRange').textContent=d?`${d.zone?'Khu '+d.zone+' · ':''}Bàn ${(d.rt||(d.ranges||[[d.from,d.to]]).map(x=>x[0]===x[1]?x[0]:x[0]+'-'+x[1]).join(', '))}`:'';
   $('login').classList.add('hide');$('main').classList.remove('hide');
-  $('sMy').textContent='…';refresh();startCam();
+  myStat();refresh();startCam();
 }
 $('chg').onclick=async()=>{await stopCam();$('main').classList.add('hide');$('login').classList.remove('hide');$('pin').value=PIN;drawLanes();$('login').dataset.ready='1';$('go').textContent='Bắt đầu quét'};
 
-function stats(s){if(!s||(s.desk&&s.desk.n!==DESK))return;$('sIn').textContent=s.in;$('sCl').textContent=s.claimed;$('sTo').textContent=s.total;$('sMy').textContent=s.desk?`${s.desk.in}/${s.desk.total}`:'-'}
+function myStat(){const d=SD&&SD[DESK];$('sMy').textContent=d?`${d.in}/${d.total}`:'…'}
+function stats(s){if(!s)return;if(s.desks)SD=s.desks;else if(s.desk&&s.desk.n!==DESK)return;$('sIn').textContent=s.in;$('sCl').textContent=s.claimed;$('sTo').textContent=s.total;if(SD)myStat();else $('sMy').textContent=s.desk?`${s.desk.in}/${s.desk.total}`:'-'}
 function refresh(){call({api:'stats',pin:PIN,desk:DESK}).then(stats).catch(()=>{})}
 setInterval(()=>{if(!$('main').classList.contains('hide')&&!document.hidden)refresh()},20000);
 
@@ -198,7 +199,7 @@ async function startCam(){
   try{
     cam=new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE],verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
     // quét toàn khung hình (không giới hạn vùng) để QR to hay nhỏ đều bắt được
-    await cam.start({facingMode:'environment'},{fps:12,disableFlip:true},onCode,()=>{});
+    await cam.start({facingMode:'environment'},{fps:20,disableFlip:true},onCode,()=>{});
     fixVideo();startMirror();
   }catch(e){
     cam=null;$('sline').classList.add('hide');
