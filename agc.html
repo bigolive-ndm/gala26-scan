@@ -478,7 +478,7 @@ if(MODE==='portal'){
     <div class="legend"><span><i style="background:var(--glow)"></i>Đã vào</span><span><i style="background:var(--gold)"></i>Đã nhận</span><span><i style="background:rgba(244,239,228,.2)"></i>Chưa nhận (${f})</span></div>
     ${open.length?`<button class="btn" data-a="all" style="margin-top:16px">${I.copy}Copy ${open.length} link vé chưa nhận</button>`:''}
     ${nD?`<div class="note" style="color:var(--gold2);background:rgba(233,203,147,.08);border-color:rgba(233,203,147,.3)"><span>★</span><span>${nD} vé cá nhân do BIGO gửi trực tiếp cho idol qua Bigo News. Team chỉ theo dõi trạng thái.</span></div>`:''}
-    <div class="note" style="color:#F4B4AE;background:rgba(196,82,73,.1);border-color:rgba(240,140,130,.35)"><span>⚠</span><span>${DATA.recall!==false?`Thu hồi vé được đến <b>${esc(DATA.recallEnd||'23:59 ngày 31/12/2026')}</b> (mỗi vé tối đa 1 lần). Sau thời hạn này không thể thu hồi, Agency / Gia tộc <b>tự chịu trách nhiệm</b> với số vé đang sở hữu.`:`<b>Đã hết hạn thu hồi vé</b> (${esc(DATA.recallEnd||'23:59 ngày 31/12/2026')}). Agency / Gia tộc <b>tự chịu trách nhiệm</b> với số vé đang sở hữu.`} Có vấn đề, vui lòng liên hệ <b>Admin BIGO</b> để được hỗ trợ.</span></div>
+    <div class="note" style="color:#F4B4AE;background:rgba(196,82,73,.1);border-color:rgba(240,140,130,.35)"><span>⚠</span><span><b>Vé đã phát không thể thu hồi.</b> Kiểm tra kỹ người nhận trước khi gửi link, Agency / Gia tộc <b>tự chịu trách nhiệm</b> với số vé đang sở hữu. Có vấn đề, vui lòng liên hệ <b>Admin BIGO</b> để được hỗ trợ.</span></div>
     <div class="chips">${[['all','Tất cả',L.length],['empty','Chưa nhận',f],['claimed','Đã nhận',c],['in','Đã vào',i]].map(([k,l,x])=>`<button data-f="${k}" class="${FILTER===k?'on':''}">${l} · ${x}</button>`).join('')}</div>
     ${F.length?F.map(t=>{const idx=L.indexOf(t)+1,[sc,sl]=stOf(t),D=t.direct;return `<div class="tk ${sc} ${D?'direct':''}">
       <div class="tkh"><span class="num">${String(idx).padStart(2,'0')}</span>${D?`<span class="ptag">🔒 VÉ CÁ NHÂN</span>`:`<span class="ttag ${tkCls(t)}">${tkLb(t)}</span>`}${t.tag&&t.tag.length<=16?`<span class="ntag ${tkCls(t)}">${esc(t.tag)}</span>`:''}<span class="st ${sc}">${sl}</span></div>
@@ -487,7 +487,7 @@ if(MODE==='portal'){
       ${t.status!=='Trống'&&!D?`<div class="who">${esc(t.name)}<small>${t.guest?'Khách mời, không có BIGO ID':t.bid?'ID '+esc(t.bid):''}${t.inAt?' · vào lúc '+esc(t.inAt):''}</small></div>`:''}
       <div class="meta"><span>${t.table?'Bàn '+esc(t.table):'Đang xếp bàn'}</span>${t.stt?`<span>STT ${esc(t.stt)}</span>`:''}${t.cat?`<span class="c">${esc(t.cat)}</span>`:''}</div>
       ${D?`<div class="muted" style="margin-top:10px">🔒 Vé cá nhân: BIGO gửi trực tiếp cho idol. Team chỉ theo dõi trạng thái.</div>`:
-      `<div class="acts">${t.status==='Trống'&&t.link?`<button class="btn sm" data-c="${esc(t.link)}">${I.copy}Copy link vé</button>`:''}${t.status==='Đã nhận'&&!t.rc&&DATA.recall!==false?`<button class="btn sm danger" data-r="${t.id}">↺ Thu hồi vé</button>`:''}</div>${t.rc?`<div class="muted" style="margin-top:8px">↺ Vé đã thu hồi, link mới đã sẵn sàng.</div>`:''}`}
+      `<div class="acts">${t.status==='Trống'&&t.link?`<button class="btn sm" data-c="${esc(t.link)}">${I.copy}Copy link vé</button>`:''}</div>${t.rc?`<div class="muted" style="margin-top:8px">↺ Vé đã được Admin BIGO thu hồi, link mới đã sẵn sàng.</div>`:''}`}
     </div>`}).join(''):'<div class="muted" style="padding:16px 0">Không có vé nào.</div>'}`;
   }
   $('dash').onclick=e=>{
